@@ -126,10 +126,13 @@ function shuffle(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()
 function setId(){return 'PY-'+(L+1)}
 var STAGES=[{name:'第一階段',start:0,n:8},{name:'第二階段',start:8,n:6},{name:'第三階段',start:14,n:7},{name:'第四階段',start:21,n:7}];
 var CURSTAGE=0;
+// 老師用的連結：pinyin.html?stage=2 → 直接開放該階段（不用等前一階段）
+var FORCE=-1;
+(function(){ try{ var m=/[?&]stage=(\d)/.exec(location.search); if(m){ var fs=+m[1]-1; if(fs>=0 && fs<STAGES.length && stageLevels(fs).length){ FORCE=fs; CURSTAGE=fs } } }catch(e){} })();
 function stageOf(k){ for(var s=0;s<STAGES.length;s++){ if(k>=STAGES[s].start && k<STAGES[s].start+STAGES[s].n) return s } return 0 }
 function stageLevels(s){ var out=[], st=STAGES[s]; for(var k=st.start;k<st.start+st.n && k<LEVELS.length;k++) out.push(k); return out }
 function stageComplete(s,got){ var lv=stageLevels(s); return lv.length===STAGES[s].n && lv.every(function(k){return got.indexOf(k)>=0}) }
-function stageOpen(s,got){ return s===0 || stageComplete(s-1,got) }
+function stageOpen(s,got){ return s===FORCE || s===0 || stageComplete(s-1,got) }
 function passedKey(){return 'pyPassed.'+NAME.toLowerCase()}
 function getPassed(){try{return JSON.parse(localStorage.getItem(passedKey())||'[]')}catch(e){return []}}
 function setPassed(a){try{localStorage.setItem(passedKey(),JSON.stringify(a))}catch(e){}}
@@ -221,12 +224,12 @@ function tick(){
   $('tm').classList.toggle('low', left<=15);
 }
 function startGame(){ ['start','end','fail','menu'].forEach(function(id){$(id).classList.add('hide')}); Q=shuffle(LEVELS[L].slice()); i=0; firstTry=0; over=false; late=false; t0=Date.now(); $('lv').textContent='第 '+(L+1)+' 關'; drawProg(-1); clearInterval(tid); tid=setInterval(tick,250); tick(); show() }
-function unlocked(k,got){ return k===0 || got.indexOf(k-1)>=0 || got.indexOf(k)>=0 }
+function unlocked(k,got){ return (FORCE>=0 && stageOf(k)===FORCE) || k===0 || got.indexOf(k-1)>=0 || got.indexOf(k)>=0 }
 function showMenu(){
   ['start','end','fail','stageDone'].forEach(function(id){$(id).classList.add('hide')}); clearInterval(tid); over=true;
   var got=getPassed(), nextL=-1;
   for(var k=0;k<LEVELS.length;k++){ if(got.indexOf(k)<0 && unlocked(k,got)){ nextL=k; break } }
-  if(nextL>=0) CURSTAGE=stageOf(nextL);
+  if(FORCE>=0) CURSTAGE=FORCE; else if(nextL>=0) CURSTAGE=stageOf(nextL);
   var th='';
   STAGES.forEach(function(st,s){ var ok=stageOpen(s,got), has=stageLevels(s).length>0;
     th+='<button class="tab'+(s===CURSTAGE?' on':'')+(ok?'':' locked')+'" data-s="'+s+'">'+st.name+(has?'':'（即將推出）')+'</button>'; });
