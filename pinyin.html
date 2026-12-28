@@ -259,7 +259,7 @@ function unlockAudio(){}
 function confetti(n,ms){
   if(!document.createElement('canvas').getContext) return; var c=document.createElement('canvas'); c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999'; c.width=innerWidth; c.height=innerHeight; document.body.appendChild(c);
   var x=c.getContext('2d'), cols=['#ff8a3d','#fbd5e0','#b6d46b','#5aa6dc','#ffd54f','#e27a9a','#9ccc65','#ffffff'], Pc=[];
-  for(var j=0;j<n;j++){ var side=j%2?1:-1; Pc.push({x:side<0?0:c.width, y:c.height, vx:-side*(3+Math.random()*9), vy:-(14+Math.random()*12), s:7+Math.random()*9, r:Math.random()*6, vr:(Math.random()-.5)*.4, c:cols[j%cols.length], rect:Math.random()<.7}) }
+  for(var j=0;j<n;j++){ var side=j%2?1:-1; Pc.push({x:side<0?0:c.width, y:c.height, vx:-side*(3+Math.random()*9), vy:-(14+Math.random()*12), s:14+Math.random()*14, r:Math.random()*6, vr:(Math.random()-.5)*.4, c:cols[j%cols.length], rect:Math.random()<.7}) }
   var t0=Date.now();
   (function f(){ var t=Date.now()-t0; x.clearRect(0,0,c.width,c.height);
     Pc.forEach(function(p){ p.vy+=0.45; p.vx*=0.99; p.vy*=0.995; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; if(p.rect) x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); else { x.beginPath(); x.arc(0,0,p.s/3,0,6.2832); x.fill() } x.restore() });
