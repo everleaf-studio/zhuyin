@@ -198,7 +198,7 @@ function finish(){
   $('re').textContent=passed?'🔄 再玩一次':'🔄 再來一次';
   if(!passed){ drawProg(-1); var why=[]; if(firstTry<Q.length) why.push('每一題都要第一次就答對'); if(late||sec>LIMIT) why.push('要在 '+fmt(LIMIT)+' 內完成');
     $('gotBox').innerHTML='<div style="font-size:22px">'+why.join('，還')+'，才能過關喔！</div>'; }
-  else { var got=getPassed(), first=got.indexOf(L)<0, st=stageOf(L), wasDone=stageComplete(st,got); if(first){got.push(L); setPassed(got)} drawProg(first?L:-1); if(first){ setTimeout(function(){confetti(140,2600); chime()},250); setTimeout(function(){ fireworks(4200) },2700); if(!wasDone && stageComplete(st,getPassed())) setTimeout(function(){showStageDone(st)},2000) }
+  else { var got=getPassed(), first=got.indexOf(L)<0, st=stageOf(L), wasDone=stageComplete(st,got); if(first){got.push(L); setPassed(got)} drawProg(first?L:-1); if(first){ setTimeout(function(){confetti(140,2600)},250); setTimeout(function(){ fireworks(4200) },2700); if(!wasDone && stageComplete(st,getPassed())) setTimeout(function(){showStageDone(st)},2000) }
   if(first){ $('gotBox').innerHTML='<img class="got gbox" src="'+GIFT+'" alt=""><div style="font-size:22px">🎁 打開禮物…</div>';
     setTimeout(function(){ var g=$('gotBox'); if(!g) return; playSfx(SFX_FANFARE); g.innerHTML='<img class="got spin" src="'+REW[L]+'" alt=""><div style="font-size:22px">你得到第 '+(L+1)+' 個獎勵！</div>' },1000); }
   else { $('gotBox').innerHTML='<img class="got pop" src="'+REW[L]+'" alt=""><div style="font-size:22px">第 '+(L+1)+' 關的獎勵</div>'; }
