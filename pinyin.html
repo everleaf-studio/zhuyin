@@ -162,7 +162,7 @@ var FORCE=-1;
 function stageOf(k){ for(var s=0;s<STAGES.length;s++){ if(k>=STAGES[s].start && k<STAGES[s].start+STAGES[s].n) return s } return 0 }
 function stageLevels(s){ var out=[], st=STAGES[s]; for(var k=st.start;k<st.start+st.n && k<LEVELS.length;k++) out.push(k); return out }
 function stageComplete(s,got){ var lv=stageLevels(s); return lv.length===STAGES[s].n && lv.every(function(k){return got.indexOf(k)>=0}) }
-function stageOpen(s,got){ return s===FORCE || s===0 || stageComplete(s-1,got) }
+function stageOpen(s,got){ return FORCE>=0 || s===0 || stageComplete(s-1,got) }
 function passedKey(){return 'pyPassed.'+NAME.toLowerCase()}
 function getPassed(){try{return JSON.parse(localStorage.getItem(passedKey())||'[]')}catch(e){return []}}
 function setPassed(a){try{localStorage.setItem(passedKey(),JSON.stringify(a))}catch(e){}}
@@ -260,17 +260,17 @@ function tick(){
   $('tm').classList.toggle('low', left<=15);
 }
 function startGame(){ ['start','end','fail','menu'].forEach(function(id){$(id).classList.add('hide')}); Q=shuffle(LEVELS[L].slice()); i=0; firstTry=0; over=false; late=false; t0=Date.now(); $('lv').textContent='第 '+(L+1)+' 關'; drawProg(-1); clearInterval(tid); tid=setInterval(tick,250); tick(); show() }
-function unlocked(k,got){ return (FORCE>=0 && stageOf(k)===FORCE) || k===0 || got.indexOf(k-1)>=0 || got.indexOf(k)>=0 }
-function showMenu(){
+function unlocked(k,got){ return FORCE>=0 || k===0 || got.indexOf(k-1)>=0 || got.indexOf(k)>=0 }
+function showMenu(keep){ // keep===true：留在目前選的階段（點分頁時）；老師連結一律留在原階段
   ['start','end','fail','stageDone'].forEach(function(id){$(id).classList.add('hide')}); clearInterval(tid); over=true;
   var got=getPassed(), nextL=-1;
-  for(var k=0;k<LEVELS.length;k++){ if(got.indexOf(k)<0 && unlocked(k,got)){ nextL=k; break } }
-  if(FORCE>=0) CURSTAGE=FORCE; else if(nextL>=0) CURSTAGE=stageOf(nextL);
+  for(var k=(FORCE>=0?STAGES[CURSTAGE].start:0);k<LEVELS.length;k++){ if(got.indexOf(k)<0 && unlocked(k,got)){ nextL=k; break } }
+  if(FORCE<0 && keep!==true && nextL>=0) CURSTAGE=stageOf(nextL);
   var th='';
   STAGES.forEach(function(st,s){ var ok=stageOpen(s,got), has=stageLevels(s).length>0;
     th+='<button class="tab'+(s===CURSTAGE?' on':'')+(ok?'':' locked')+'" data-s="'+s+'">'+st.name+(has?'':'（即將推出）')+'</button>'; });
   $('tabs').innerHTML=th;
-  $('tabs').querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){ var s=+b.dataset.s; if(!stageOpen(s,getPassed())) return; CURSTAGE=s; showMenu() } });
+  $('tabs').querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){ var s=+b.dataset.s; if(!stageOpen(s,getPassed())) return; CURSTAGE=s; showMenu(true) } });
   var h='', st=STAGES[CURSTAGE];
   if(!stageLevels(CURSTAGE).length) h='<div style="font-size:22px;padding:20px">'+st.name+'即將推出</div>';
   for(var k=st.start;k<st.start+st.n && k<LEVELS.length;k++){ var on=got.indexOf(k)>=0, ok=unlocked(k,got);
@@ -323,7 +323,7 @@ function showStageDone(s){
   $('sdT').textContent=STAGES[s].name+'完成！🎉';
   $('sdGrid').innerHTML=stageLevels(s).map(function(k){return '<img src="'+REW[k]+'" alt="" style="width:130px;height:130px;object-fit:contain">'}).join('');
   $('sdNext').textContent=hasNext?'看下一階段 ▶':'回選關 📋';
-  $('sdNext').onclick=function(){ $('stageDone').classList.add('hide'); if(hasNext) CURSTAGE=nxt; showMenu() };
+  $('sdNext').onclick=function(){ $('stageDone').classList.add('hide'); if(hasNext) CURSTAGE=nxt; showMenu(true) };
   $('end').classList.add('hide'); $('stageDone').classList.remove('hide'); confetti(320,4000); chime();
 }
 function renderWho(){
